@@ -1,0 +1,33 @@
+# Lab S2 — les trois alertes minimales (support, §2.7), plus une alerte à 30 jours.
+groups:
+  - name: fabric
+    rules:
+      - alert: OrdonnanceurInjoignable
+        expr: up{job="ordonnanceurs", instance!="orderer4.example.com:9448"} == 0
+        for: 30s
+        labels: {gravite: critique}
+        annotations:
+          resume: "L'ordonnanceur {{ $labels.instance }} ne répond plus"
+          action: "Vérifier le conteneur (docker ps, docker logs) ; en Raft à 3, un deuxième arrêt bloque le canal."
+
+      - alert: EchecsDEndossement
+        # propositions reçues mais non réussies, sur 5 minutes
+        expr: (increase(endorser_proposals_received[5m]) - increase(endorser_successful_proposals[5m])) > 3
+        for: 1m
+        labels: {gravite: elevee}
+        annotations:
+          resume: "{{ $value | printf \"%.0f\" }} propositions refusées en 5 min sur {{ $labels.instance }}"
+          action: "Chercher la cause dans les journaux du pair (politique, contrôle d'accès, chaincode)."
+
+      - alert: CertificatExpireSous30Jours
+        expr: (probe_ssl_earliest_cert_expiry - time()) < 30 * 86400
+        labels: {gravite: moyenne}
+        annotations:
+          resume: "Le certificat de {{ $labels.instance }} expire dans moins de 30 jours"
+
+      - alert: CertificatExpireSous7Jours
+        expr: (probe_ssl_earliest_cert_expiry - time()) < 7 * 86400
+        labels: {gravite: critique}
+        annotations:
+          resume: "Le certificat de {{ $labels.instance }} expire dans moins de 7 jours"
+          action: "Renouveler maintenant : un certificat expiré arrête le service."

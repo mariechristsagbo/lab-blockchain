@@ -1,0 +1,67 @@
+# Lab S2 — Prometheus : métriques des services d'opérations + sondes TLS.
+global:
+  scrape_interval: 10s
+  evaluation_interval: 10s
+
+rule_files:
+  - /etc/prometheus/alertes.yml
+
+scrape_configs:
+  - job_name: ordonnanceurs
+    static_configs:
+      - targets:
+          - orderer.example.com:9443
+          - orderer2.example.com:9446
+          - orderer3.example.com:9447
+          - orderer4.example.com:9448      # injoignable en Raft : c'est normal, il est arrêté
+  - job_name: pairs
+    static_configs:
+      - targets:
+          - peer0.org1.example.com:9444
+          - peer0.org2.example.com:9445
+    # APPROFONDISSEMENT : une fois le TLS mutuel activé sur les services d'opérations, Prometheus doit
+    # présenter un certificat client délivré par l'AC de CHAQUE organisation. Lancez d'abord
+    # ../securite/inscrire-supervision.sh (il produit securite/org1, org2, orderer : client.crt, client.key, ca.pem),
+    # puis faites UN job par organisation, sur ce modèle :
+    # scheme: https
+    # tls_config:
+    #   ca_file: /securite/org1/ca.pem
+    #   cert_file: /securite/org1/client.crt
+    #   key_file: /securite/org1/client.key
+
+  # Sondes TLS sur les ports exposés aux clients et aux autres nœuds
+  - job_name: sonde_tls
+    metrics_path: /probe
+    params:
+      module: [tls_connect]
+    static_configs:
+      - targets:
+          - orderer.example.com:7050
+          - orderer2.example.com:7052
+          - orderer3.example.com:7056
+          - peer0.org1.example.com:7051
+          - peer0.org2.example.com:9051
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox:9115
+
+  - job_name: sonde_ca
+    metrics_path: /probe
+    params:
+      module: [https_ca]
+    static_configs:
+      - targets:
+          - https://ca_org1:7054/cainfo
+          - https://ca_org2:8054/cainfo
+          - https://ca_orderer:9054/cainfo
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox:9115

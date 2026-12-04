@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: lab-s2
+    folder: Lab S2
+    type: file
+    options:
+      path: /etc/grafana/provisioning/dashboards

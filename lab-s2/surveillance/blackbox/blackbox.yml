@@ -1,0 +1,17 @@
+# Sonde TLS : se connecte, fait la poignée de main TLS et relève la date d'expiration du certificat présenté.
+modules:
+  tls_connect:
+    prober: tcp
+    timeout: 5s
+    tcp:
+      tls: true
+      tls_config:
+        insecure_skip_verify: true   # on veut la date d'expiration, pas valider la chaîne (les noms diffèrent)
+  https_ca:
+    prober: http
+    timeout: 5s
+    http:
+      method: GET
+      fail_if_not_ssl: true
+      tls_config:
+        insecure_skip_verify: true

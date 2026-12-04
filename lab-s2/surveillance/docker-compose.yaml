@@ -1,0 +1,47 @@
+# Lab S2 — supervision du réseau : Prometheus, sonde TLS (blackbox exporter) et Grafana.
+# Les conteneurs rejoignent le réseau Docker « fabric_test » du réseau de test.
+#   démarrer : docker compose up -d        arrêter : docker compose down -v
+# Interfaces (sur VOTRE machine seulement, liées à 127.0.0.1) :
+#   Prometheus http://localhost:9090   Grafana http://localhost:3000 (compte admin / mot de passe ci-dessous)
+services:
+  prometheus:
+    image: prom/prometheus:v2.53.4
+    container_name: prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=2d
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+      - ../securite:/securite:ro      # certificat client pour le service d'opérations en TLS mutuel (approfondissement)
+    ports:
+      - "127.0.0.1:9090:9090"
+    restart: unless-stopped
+
+  blackbox:
+    image: prom/blackbox-exporter:v0.26.0
+    container_name: blackbox
+    command: --config.file=/etc/blackbox/blackbox.yml
+    volumes:
+      - ./blackbox:/etc/blackbox:ro
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.5.2
+    container_name: grafana
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_MDP:-ChangezMoi-2026}
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_AUTH_ANONYMOUS_ENABLED=false
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+networks:
+  default:
+    external: true
+    name: fabric_test

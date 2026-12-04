@@ -1,0 +1,57 @@
+{
+  "convention": "RFC 9162 : feuille = SHA-256(0x00 || entrée UTF-8), nœud = SHA-256(0x01 || gauche || droite), indices à partir de 0",
+  "entrees": [
+    "acte-1",
+    "acte-2",
+    "acte-3",
+    "acte-4",
+    "acte-5",
+    "acte-6",
+    "acte-7",
+    "acte-8"
+  ],
+  "feuille_acte_5": "f2f146df1b73696f8e4a797c584b82c6230cd5ad3c0569077876a159c75ef18d",
+  "racines": {
+    "4": "2394fde39bd8af7de8e481e67544511d8f8482b48a39672f70b37893df0f60ea",
+    "6": "9ee80761a0b6c2c86b854f84130cfd79399fed93a69af6a56e9a47c641040232",
+    "7": "c45ba1ac579b958a8ed8eea0d53babf451efede9d5c7f3d3e95d7f1eeabd0b11",
+    "8": "f9a224c480e73124771f3a97eb1885914ed333404ec9b612adc070dea54b4f4b"
+  },
+  "inclusion_acte_5_taille_7": {
+    "index": 4,
+    "taille": 7,
+    "chemin": [
+      "6044d3385ae541e361762c1cf721a573fb044f37ca64de9af53d5b747c8fdc94",
+      "0e8abcada200688c430447dcc0c0365fdde6215c962092e09a803734e9957e1b",
+      "2394fde39bd8af7de8e481e67544511d8f8482b48a39672f70b37893df0f60ea"
+    ]
+  },
+  "coherence_4_7": [
+    "b82a53c6d7889c535f56d6629273074b48ecfb9d2bb84cfcee20a3a38a849243"
+  ],
+  "coherence_6_7": [
+    "2832d96b0f77c498848aa54205473d4ad93ec49e3cfe050923d99fa0b4e5ef57",
+    "0e8abcada200688c430447dcc0c0365fdde6215c962092e09a803734e9957e1b",
+    "2394fde39bd8af7de8e481e67544511d8f8482b48a39672f70b37893df0f60ea"
+  ],
+  "defi": {
+    "tete_A": [
+      7,
+      "c45ba1ac579b958a8ed8eea0d53babf451efede9d5c7f3d3e95d7f1eeabd0b11"
+    ],
+    "tete_B": [
+      7,
+      "d313c558535651968c08e3086b9519cbce610e7051b51f229fc5b38a754f0878"
+    ],
+    "nouvelle": [
+      8,
+      "f9a224c480e73124771f3a97eb1885914ed333404ec9b612adc070dea54b4f4b"
+    ],
+    "coherence_7_8": [
+      "0e8abcada200688c430447dcc0c0365fdde6215c962092e09a803734e9957e1b",
+      "4032a56432d3f12252de5379fbe0109002e99ee558c3f8ad311a4958750df01c",
+      "2832d96b0f77c498848aa54205473d4ad93ec49e3cfe050923d99fa0b4e5ef57",
+      "2394fde39bd8af7de8e481e67544511d8f8482b48a39672f70b37893df0f60ea"
+    ]
+  }
+}

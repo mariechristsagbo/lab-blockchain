@@ -1,0 +1,30 @@
+# Règles semgrep FOURNIES pour l'audit de chaincode Go (Lab S3).
+# Elles trouvent une partie des défauts, pas tous : la revue manuelle reste indispensable.
+rules:
+  - id: chaincode-time-now
+    languages: [go]
+    severity: ERROR
+    message: >-
+      time.Now() rend le chaincode non déterministe : chaque endosseur lit sa propre horloge.
+      Utilisez ctx.GetStub().GetTxTimestamp().
+    pattern: time.Now()
+
+  - id: chaincode-aleatoire
+    languages: [go]
+    severity: ERROR
+    message: >-
+      Un tirage aléatoire diffère d'un endosseur à l'autre : le chaincode n'est plus déterministe.
+    pattern-either:
+      - pattern: rand.$F(...)
+      - pattern: uuid.$F(...)
+
+  - id: chaincode-appel-reseau
+    languages: [go]
+    severity: ERROR
+    message: >-
+      Un appel réseau dans un chaincode : la réponse peut différer d'un endosseur à l'autre.
+      La donnée doit entrer par une transaction signée par sa source.
+    pattern-either:
+      - pattern: http.Get(...)
+      - pattern: http.Post(...)
+      - pattern: net.Dial(...)

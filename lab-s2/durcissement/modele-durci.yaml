@@ -1,0 +1,17 @@
+# Lab S2, partie 2 — VOTRE surcharge Docker Compose de durcissement (modèle à compléter).
+# Copiez-la en durci.yaml, complétez-la, puis appliquez-la avec ./appliquer.sh (voir le guide du lab, étape 9).
+# Syntaxe utile (Docker Compose ≥ 2.24.4) :
+#   ports: !override        remplace entièrement la liste des ports publiés
+#     - "127.0.0.1:9443:9443"   publie le port sur la seule interface locale
+#   ports: !reset []        ne publie plus aucun port
+services:
+  orderer.example.com:
+    ports: !override
+      - "7050:7050"
+      # TODO : port d'administration 7053 et port d'opérations 9443
+    # environment:
+    #   TODO (approfondissement) : service d'opérations en TLS mutuel
+  # TODO : orderer2.example.com (7052, 7055, 9446) et orderer3.example.com (7056, 7057, 9447)
+  # TODO : peer0.org1.example.com (7051, 9444) et peer0.org2.example.com (9051, 9445)
+  # TODO : couchdb0 et couchdb1 : plus aucun port publié, plus les identifiants par défaut
+  #        (pensez aux variables CORE_LEDGER_STATE_COUCHDBCONFIG_USERNAME / _PASSWORD des pairs)
