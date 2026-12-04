@@ -45,14 +45,19 @@ def _mth(feuilles: list) -> bytes:
     """Racine d'une liste d'empreintes de feuilles, récursive (RFC 9162, §2.1.1) :
     liste vide → SHA-256(b"") ; une feuille → elle-même ; sinon on coupe en k = _coupure(n)
     et on renvoie noeud(_mth(gauche), _mth(droite))."""
-    # À COMPLÉTER
-    raise NotImplementedError("_mth : à compléter")
+    n = len(feuilles)
+    if n == 0:                          # arbre vide : empreinte de la chaîne vide
+        return hashlib.sha256(b"").digest()
+    if n == 1:                          # une seule feuille : c'est la racine
+        return feuilles[0]
+    k = _coupure(n)                     # plus grande puissance de 2 strictement < n
+    return noeud(_mth(feuilles[:k]), _mth(feuilles[k:]))
 
 
 def racine_merkle(attestations: list) -> str:
     """Racine de Merkle d'une liste d'attestations, en hexadécimal."""
-    # À COMPLÉTER
-    raise NotImplementedError("racine_merkle : à compléter")
+    feuilles = [feuille(a) for a in attestations]   # attestations → empreintes brutes
+    return _mth(feuilles).hex()                      # hexadécimal seulement à la fin
 
 
 def _chemin(m: int, feuilles: list) -> list:
