@@ -25,14 +25,12 @@ def h(donnees: bytes) -> str:
 
 def feuille(attestation: dict) -> bytes:
     """Empreinte de feuille : SHA-256(0x00 ‖ canonique(attestation)), 32 octets."""
-    # À COMPLÉTER
-    raise NotImplementedError("feuille : à compléter")
+    return hashlib.sha256(b"\x00" + canonique(attestation)).digest()
 
 
 def noeud(gauche: bytes, droite: bytes) -> bytes:
     """Empreinte de nœud : SHA-256(0x01 ‖ gauche ‖ droite), 32 octets."""
-    # À COMPLÉTER
-    raise NotImplementedError("noeud : à compléter")
+    return hashlib.sha256(b"\x01" + gauche + droite).digest()
 
 
 def _coupure(n: int) -> int:
